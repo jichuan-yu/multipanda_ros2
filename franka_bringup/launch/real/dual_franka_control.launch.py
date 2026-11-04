@@ -31,8 +31,17 @@ def generate_launch_description():
     arm_id_2_parameter_name = 'arm_id_2'
     use_fake_hardware_parameter_name = 'use_fake_hardware'
     fake_sensor_commands_parameter_name = 'fake_sensor_commands'
+    base_xyz_1_parameter_name = 'base_xyz_1'
+    base_xyz_2_parameter_name = 'base_xyz_2'
+    base_rpy_1_parameter_name = 'base_rpy_1'
+    base_rpy_2_parameter_name = 'base_rpy_2'
     use_rviz_parameter_name = 'use_rviz'
     controller_name_parameter_name = 'controller_name'
+
+    base_xyz_1 = LaunchConfiguration(base_xyz_1_parameter_name)
+    base_xyz_2 = LaunchConfiguration(base_xyz_2_parameter_name)
+    base_rpy_1 = LaunchConfiguration(base_rpy_1_parameter_name)
+    base_rpy_2 = LaunchConfiguration(base_rpy_2_parameter_name)
 
     robot_ip_1 = LaunchConfiguration(robot_ip_1_parameter_name)
     robot_ip_2 = LaunchConfiguration(robot_ip_2_parameter_name)
@@ -63,6 +72,10 @@ def generate_launch_description():
             use_fake_hardware_parameter_name: use_fake_hardware,
             fake_sensor_commands_parameter_name: fake_sensor_commands,
             use_rviz_parameter_name: use_rviz,
+            base_xyz_1_parameter_name: base_xyz_1,
+            base_xyz_2_parameter_name: base_xyz_2,
+            base_rpy_1_parameter_name: base_rpy_1,
+            base_rpy_2_parameter_name: base_rpy_2,
         }.items(),
     )
 
@@ -114,6 +127,26 @@ def generate_launch_description():
             use_rviz_parameter_name,
             default_value='false',
             description='Visualize the robot in Rviz'
+        ),
+        DeclareLaunchArgument(
+            base_xyz_1_parameter_name,
+            default_value='0 +0.26 0',
+            description='Base position of arm 1 on base_link (metres).'
+        ),
+        DeclareLaunchArgument(
+            base_xyz_2_parameter_name,
+            default_value='0 -0.26 0',
+            description='Base position of arm 2 on base_link (metres).'
+        ),
+        DeclareLaunchArgument(
+            base_rpy_1_parameter_name,
+            default_value='0 0 0',
+            description='Base orientation (roll pitch yaw) of arm 1 on base_link.'
+        ),
+        DeclareLaunchArgument(
+            base_rpy_2_parameter_name,
+            default_value='0 0 0',
+            description='Base orientation (roll pitch yaw) of arm 2 on base_link.'
         ),
         DeclareLaunchArgument(
             use_fake_hardware_parameter_name,

@@ -203,12 +203,12 @@
                       <body gravcomp="1" name="left_link6" pos="0 0 0" quat="0.707107 0.707107 0 0">
                         <site name="left_joint6_site" pos="0 0.0 0.0" size=".01 .01 .01" type="ellipsoid" rgba=".8 .2 .1 0"/>
                         <inertial pos="0.060149 -0.014117 -0.010517" quat="0.101075 0.59332 0.0287227 0.798079" mass="1.66656" diaginertia="0.00584276 0.00431037 0.00159787" />
-                        <joint name="left_joint6" pos="0 0 0" axis="0 0 1" limited="true" range="-0.0175 3.7525" damping="-0.0132" frictionloss="0.1658" />
+                        <joint name="left_joint6" pos="0 0 0" axis="0 0 1" limited="true" range="-0.0175 3.7525" damping="0.0132" frictionloss="0.1658" />
                         <geom type="mesh" material="panda" mesh="link6" />
                         <body gravcomp="1" name="left_link7" pos="0.088 0 0" quat="0.707107 0.707107 0 0">
                           <site name="left_joint7_site" pos="0 0.0 0.0" size=".01 .01 .01" type="ellipsoid" rgba=".8 .2 .1 0"/>
                           <inertial pos="1.0517e-02 -4.252e-03 6.1597e-02" mass="7.35522e-01" fullinertia="1.2516e-02 1.0027e-02 4.8150e-03 -4.2800e-04 -1.1960e-03 -7.4100e-04" />
-                          <joint name="left_joint7" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.0638" frictionloss="1.2109" />
+                          <joint name="left_joint7" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.0638" frictionloss="0.1210" />
                           <geom type="mesh" material="panda" mesh="link7" />
                           <body gravcomp="1" name="left_link8" pos="0 0 0.107">
                             <site name="left_flange_site" pos="0 0.0 0.0" size=".01 .01 .01" type="ellipsoid" rgba=".8 .2 .1 0"/>
@@ -274,12 +274,12 @@
                       <body gravcomp="1" name="right_link6" pos="0 0 0" quat="0.707107 0.707107 0 0">
                         <site name="right_joint6_site" pos="0 0.0 0.0" size=".01 .01 .01" type="ellipsoid" rgba=".8 .2 .1 0"/>
                         <inertial pos="0.060149 -0.014117 -0.010517" quat="0.101075 0.59332 0.0287227 0.798079" mass="1.66656" diaginertia="0.00584276 0.00431037 0.00159787" />
-                        <joint name="right_joint6" pos="0 0 0" axis="0 0 1" limited="true" range="-0.0175 3.7525" damping="-0.0132" frictionloss="0.1658" />
+                        <joint name="right_joint6" pos="0 0 0" axis="0 0 1" limited="true" range="-0.0175 3.7525" damping="0.0132" frictionloss="0.1658" />
                         <geom type="mesh" material="panda" mesh="link6" />
                         <body gravcomp="1" name="right_link7" pos="0.088 0 0" quat="0.707107 0.707107 0 0">
                           <site name="right_joint7_site" pos="0 0.0 0.0" size=".01 .01 .01" type="ellipsoid" rgba=".8 .2 .1 0"/>
                           <inertial pos="1.0517e-02 -4.252e-03 6.1597e-02" mass="7.35522e-01" fullinertia="1.2516e-02 1.0027e-02 4.8150e-03 -4.2800e-04 -1.1960e-03 -7.4100e-04" />
-                          <joint name="right_joint7" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.0638" frictionloss="1.2109" />
+                          <joint name="right_joint7" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.0638" frictionloss="0.1210" />
                           <geom type="mesh" material="panda" mesh="link7" />
                           <body gravcomp="1" name="right_link8" pos="0 0 0.107">
                             <site name="right_flange_site" pos="0 0.0 0.0" size=".01 .01 .01" type="ellipsoid" rgba=".8 .2 .1 0"/>

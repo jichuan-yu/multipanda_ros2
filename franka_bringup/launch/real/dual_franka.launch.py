@@ -51,6 +51,17 @@ def generate_launch_description():
     fake_sensor_commands = LaunchConfiguration(fake_sensor_commands_parameter_name)
     use_rviz = LaunchConfiguration(use_rviz_parameter_name)
 
+    # Base pose of each arm on base_link. Defaults reproduce the MuJoCo layout;
+    # the real cell overrides them (see robot_layout_real.yaml).
+    base_xyz_1_parameter_name = 'base_xyz_1'
+    base_xyz_2_parameter_name = 'base_xyz_2'
+    base_rpy_1_parameter_name = 'base_rpy_1'
+    base_rpy_2_parameter_name = 'base_rpy_2'
+    base_xyz_1 = LaunchConfiguration(base_xyz_1_parameter_name)
+    base_xyz_2 = LaunchConfiguration(base_xyz_2_parameter_name)
+    base_rpy_1 = LaunchConfiguration(base_rpy_1_parameter_name)
+    base_rpy_2 = LaunchConfiguration(base_rpy_2_parameter_name)
+
     franka_xacro_file = os.path.join(get_package_share_directory('franka_description'), 'robots', 'real',
                                      'dual_panda_arm.urdf.xacro')
     robot_description = Command(
@@ -59,7 +70,9 @@ def generate_launch_description():
          ' robot_ip_1:=', robot_ip_1, ' robot_ip_2:=', robot_ip_2, 
          ' arm_id_1:=', arm_id_1, ' arm_id_2:=', arm_id_2,
          ' use_fake_hardware:=', use_fake_hardware,
-         ' fake_sensor_commands:=', fake_sensor_commands])
+         ' fake_sensor_commands:=', fake_sensor_commands,
+         ' base_xyz_1:="', base_xyz_1, '"', ' base_xyz_2:="', base_xyz_2, '"',
+         ' base_rpy_1:="', base_rpy_1, '"', ' base_rpy_2:="', base_rpy_2, '"'])
 
     rviz_file = os.path.join(get_package_share_directory('franka_description'), 'rviz',
                              'visualize_dual_franka.rviz')
@@ -108,6 +121,22 @@ def generate_launch_description():
             default_value='true',
             description='Use Franka Gripper as an end-effector, otherwise, robot 2 is loaded '
                         'without an end-effector.'),
+        DeclareLaunchArgument(
+            base_xyz_1_parameter_name,
+            default_value='0 +0.26 0',
+            description='Base position of arm 1 on base_link (metres).'),
+        DeclareLaunchArgument(
+            base_xyz_2_parameter_name,
+            default_value='0 -0.26 0',
+            description='Base position of arm 2 on base_link (metres).'),
+        DeclareLaunchArgument(
+            base_rpy_1_parameter_name,
+            default_value='0 0 0',
+            description='Base orientation (roll pitch yaw) of arm 1 on base_link.'),
+        DeclareLaunchArgument(
+            base_rpy_2_parameter_name,
+            default_value='0 0 0',
+            description='Base orientation (roll pitch yaw) of arm 2 on base_link.'),
         Node(
             package='robot_state_publisher',
             executable='robot_state_publisher',
@@ -153,6 +182,22 @@ def generate_launch_description():
             package='controller_manager',
             executable='spawner',
             arguments=['franka_right_robot_state_broadcaster'],
+            output='screen',
+            condition=UnlessCondition(use_fake_hardware),
+        ),
+        # The multi-arm impedance controller needs the robot_model state
+        # interfaces (Coriolis/gravity), which only these broadcasters export.
+        Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=['franka_left_robot_model_broadcaster'],
+            output='screen',
+            condition=UnlessCondition(use_fake_hardware),
+        ),
+        Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=['franka_right_robot_model_broadcaster'],
             output='screen',
             condition=UnlessCondition(use_fake_hardware),
         ),

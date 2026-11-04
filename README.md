@@ -540,6 +540,7 @@ they do not require `colcon build`).
 |--------|--------------|-------|
 | [gello_franka_ros2.py](gello_teleop/scripts/gello_franka_ros2.py) | `/<arm_id>/joints_desired` (`sensor_msgs/msg/JointState`) | Directly drives `dual_joint_impedance_controller`; bypasses the safety controller, so run the launch with `start_controller:=false` in sim |
 | [gello_franka_safety_ros2.py](gello_teleop/scripts/gello_franka_safety_ros2.py) | `/dualarm_teleop_cmd` (`command_type=4`) | Routed through `main_sim_node` (clamping, collision avoidance, QP), then to `/<arm_id>/joints_desired` |
+| [gello_franka_safety_singlearm.py](gello_teleop/scripts/gello_franka_safety_singlearm.py) | `/dualarm_teleop_cmd` (`command_type=4`, `arm_selector` 1 or 2) | One GELLO only; the other arm's slots are filled with its measured joints, so it holds still |
 | [gello_franka_singlearm.py](gello_teleop/scripts/gello_franka_singlearm.py) | `/panda/joints_desired` | Single-arm bringup, includes a startup alignment check |
 
 Gripper commands go to `/<arm_id>_gripper/width_desired` (`std_msgs/msg/Float64`,

@@ -5,19 +5,12 @@
 #include <exception>
 #include <string>
 #include <algorithm>
-#include <set>
 
 #include <Eigen/Eigen>
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "geometry_msgs/msg/wrench_stamped.hpp"
 
 namespace franka_example_controllers {
-
-namespace {
-double steadySeconds() {
-  return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
-}
-}
 
 controller_interface::InterfaceConfiguration
 MultiJointImpedanceController::command_interface_configuration() const {
@@ -53,40 +46,6 @@ controller_interface::return_type MultiJointImpedanceController::update(
     const rclcpp::Duration& /*period*/) {
   updateJointStates();
   const rclcpp::Time stamp = get_node()->now();
-  const double now = steadySeconds();
-  bool fresh = true, stationary = true;
-  for (auto& entry : arms_) {
-    const auto* cmd = entry.second.command_buffer_->readFromRT();
-    fresh = fresh && cmd->received > 0. && now-cmd->received <= command_timeout_;
-    stationary = stationary && entry.second.dq_.cwiseAbs().maxCoeff() < .02;
-    stationary = stationary && (cmd->q-entry.second.q_).cwiseAbs().maxCoeff() < .03;
-    stationary = stationary && cmd->dq.cwiseAbs().maxCoeff() < .02;
-  }
-  const bool stop = stop_requested_.exchange(false);
-  const bool previous_fault = fault_latched_;
-  fault_latched_ = watchdog_.update(fresh, stationary, stop, rearm_requested_.exchange(false));
-  if (previous_fault != fault_latched_) {
-    hold_initialized_ = false;
-  }
-  if (fault_latched_ && !hold_initialized_) {
-    for (auto& entry : arms_) {
-      auto& arm = entry.second;
-      arm.q_d_target_raw_ = arm.q_;
-      arm.dq_d_target_raw_.setZero();
-    }
-    hold_initialized_ = true;
-  }
-  if (!fault_latched_) {
-    for (auto& entry : arms_) {
-      const auto* cmd = entry.second.command_buffer_->readFromRT();
-      entry.second.q_d_target_raw_ = cmd->q;
-      entry.second.dq_d_target_raw_ = cmd->dq;
-    }
-  }
-  if (fault_publisher_ && fault_publisher_->trylock()) {
-    fault_publisher_->msg_.data = fault_latched_;
-    fault_publisher_->unlockAndPublish();
-  }
 
   if (publish_rate_ <= 0.0) {
     publish_allowed_ = true;
@@ -139,7 +98,6 @@ CallbackReturn MultiJointImpedanceController::on_init() {
     }
     auto_declare<double>("publish_rate", 100.0);
     auto_declare<double>("control_frequency", 1000.0);
-    auto_declare<double>("command_timeout", .25);
   } catch (const std::exception& e) {
     fprintf(stderr, "Exception thrown during init stage with message: %s \n", e.what());
     return CallbackReturn::ERROR;
@@ -149,16 +107,6 @@ CallbackReturn MultiJointImpedanceController::on_init() {
 
 CallbackReturn MultiJointImpedanceController::on_configure(
     const rclcpp_lifecycle::State& /*previous_state*/) {
-  command_timeout_ = get_node()->get_parameter("command_timeout").as_double();
-  if (!std::isfinite(command_timeout_) || command_timeout_ <= 0. || command_timeout_ > 1.)
-    return CallbackReturn::ERROR;
-  auto status = get_node()->create_publisher<std_msgs::msg::Bool>(
-      "/experiment/low_fault", rclcpp::QoS(1).transient_local());
-  fault_publisher_ = std::make_shared<realtime_tools::RealtimePublisher<std_msgs::msg::Bool>>(status);
-  stop_sub_ = get_node()->create_subscription<std_msgs::msg::Bool>("/experiment/stop", 10,
-      [this](std_msgs::msg::Bool::SharedPtr msg) { if (msg->data) stop_requested_ = true; });
-  rearm_sub_ = get_node()->create_subscription<std_msgs::msg::Bool>("/experiment/low_rearm", 10,
-      [this](std_msgs::msg::Bool::SharedPtr msg) { if (msg->data) rearm_requested_ = true; });
   
   try{
     num_robots = get_node()->get_parameter("arm_count").as_int();
@@ -196,7 +144,6 @@ CallbackReturn MultiJointImpedanceController::on_configure(
     std::string prefix = "arm_" + std::to_string(i) + ".";
     auto &arm = arm_container_pair.second;
     arm.arm_id_ = arm_container_pair.first;
-    arm.command_buffer_ = std::make_shared<realtime_tools::RealtimeBuffer<DesiredCommand>>();
     
     arm.franka_robot_model_ = std::make_unique<franka_semantic_components::FrankaRobotModel>(
       franka_semantic_components::FrankaRobotModel(arm.arm_id_ + "/robot_model", arm.arm_id_));
@@ -269,15 +216,6 @@ CallbackReturn MultiJointImpedanceController::on_configure(
 
 CallbackReturn MultiJointImpedanceController::on_activate(
     const rclcpp_lifecycle::State& /*previous_state*/) {
-  fault_latched_ = true;
-  watchdog_.reset();
-  hold_initialized_ = false;
-  stop_requested_ = false;
-  rearm_requested_ = false;
-  for (auto& entry : arms_) {
-    entry.second.command_buffer_->initRT(DesiredCommand{});
-    entry.second.last_source_stamp_ = 0;
-  }
   updateJointStates();
   for(auto& arm_container_pair : arms_){
     auto &arm = arm_container_pair.second;
@@ -429,11 +367,6 @@ void MultiJointImpedanceController::desiredJointCallback(const sensor_msgs::msg:
     return;
   }
 
-  const auto source_stamp = rclcpp::Time(msg.header.stamp).nanoseconds();
-  const double source_age = (get_node()->now()-rclcpp::Time(msg.header.stamp)).seconds();
-  if (source_stamp <= arm.last_source_stamp_ || source_age < -.05 || source_age > command_timeout_ ||
-      std::set<std::string>(msg.name.begin(), msg.name.end()).size() != msg.name.size()) return;
-  DesiredCommand command;
   for (int joint_index = 0; joint_index < num_joints; ++joint_index) {
     const std::string joint_name = arm.arm_id_ + "_joint" + std::to_string(joint_index + 1);
     const auto it = std::find(msg.name.begin(), msg.name.end(), joint_name);
@@ -445,13 +378,9 @@ void MultiJointImpedanceController::desiredJointCallback(const sensor_msgs::msg:
     }
 
     const size_t msg_index = static_cast<size_t>(std::distance(msg.name.begin(), it));
-    command.q(joint_index) = msg.position.at(msg_index);
-    command.dq(joint_index) = msg.velocity.empty() ? 0.0 : msg.velocity.at(msg_index);
+    arm.q_d_target_raw_(joint_index) = msg.position.at(msg_index);
+    arm.dq_d_target_raw_(joint_index) = msg.velocity.empty() ? 0.0 : msg.velocity.at(msg_index);
   }
-  if (!command.q.allFinite() || !command.dq.allFinite()) return;
-  arm.last_source_stamp_ = source_stamp;
-  command.received = steadySeconds();
-  arm.command_buffer_->writeFromNonRT(command);
 }
 
 }  // namespace franka_example_controllers

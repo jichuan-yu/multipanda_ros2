@@ -102,10 +102,6 @@ install(
 )
 
 if(BUILD_TESTING)
-    enable_testing()
-    add_executable(test_command_watchdog test/test_command_watchdog.cpp)
-    target_include_directories(test_command_watchdog PRIVATE include)
-    add_test(NAME command_watchdog COMMAND test_command_watchdog)
     find_package(ament_cmake_clang_format REQUIRED)
     find_package(ament_cmake_copyright REQUIRED)
     find_package(ament_cmake_cppcheck REQUIRED)

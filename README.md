@@ -16,9 +16,10 @@ git clone --branch dev-jichuan https://github.com/jichuan-yu/multipanda_ros2.git
 git -C multipanda_ros2 submodule update --init --recursive
 ```
 
-`mujoco_ros_pkgs` is the only configured submodule. Use the commit recorded by
-the parent repository; its configured remote branch is `srt_xzy`. libfranka and
-MuJoCo are supplied through external installation prefixes.
+The only submodule is [mujoco_ros_pkgs](https://github.com/jichuan-yu/mujoco_ros_pkgs/tree/dev-jichuan).
+It tracks `dev-jichuan` on this fork. The command above checks out the exact commit
+recorded by the parent repository. libfranka and MuJoCo are supplied through external
+installation prefixes.
 
 The local libfranka build uses Eigen 3.3.9. To install that header version:
 

@@ -1,4 +1,4 @@
 [submodule "mujoco_ros_pkgs"]
 	path = mujoco_ros_pkgs
-	url = https://github.com/xiaozy24/mujoco_ros_pkgs.git
-	branch = srt_xzy
+	url = https://github.com/jichuan-yu/mujoco_ros_pkgs.git
+	branch = dev-jichuan

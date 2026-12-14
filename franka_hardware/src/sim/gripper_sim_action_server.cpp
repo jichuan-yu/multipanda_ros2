@@ -131,7 +131,7 @@ GripperSimActionServer::GripperSimActionServer(const rclcpp::NodeOptions& option
       });
 
   this->joint_states_publisher_ =
-      this->create_publisher<sensor_msgs::msg::JointState>("~/joint_states", 1);
+      this->create_publisher<sensor_msgs::msg::JointState>(robot_name + "_gripper/joint_states", 1);
   this->timer_ = this->create_wall_timer(rclcpp::WallRate(kStatePublishRate).period(),
                                          [this]() { return publishGripperState(); });
   RCLCPP_INFO(get_logger(), "Started gripper sim");

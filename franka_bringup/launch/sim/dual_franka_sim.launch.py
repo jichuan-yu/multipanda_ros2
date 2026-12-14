@@ -50,12 +50,14 @@ def generate_launch_description():
     initial_positions_1_param = 'initial_positions_1'
     initial_positions_2_param = 'initial_positions_2'
     use_rviz_param = 'use_rviz'
+    controller_name_param = 'controller_name'
 
     arm_id_1 = LaunchConfiguration(arm_id_1_param)
     arm_id_2 = LaunchConfiguration(arm_id_2_param)
     initial_positions_1 = LaunchConfiguration(initial_positions_1_param)
     initial_positions_2 = LaunchConfiguration(initial_positions_2_param)
     use_rviz = LaunchConfiguration(use_rviz_param)
+    controller_name = LaunchConfiguration(controller_name_param)
 
     # Fixed variables
     load_gripper = True # We make gripper a fixed variable, mainly because parsing the argument 
@@ -96,8 +98,8 @@ def generate_launch_description():
     # Joint state publisher setup
     jsp_source_list = [concatenate_ns(ns, 'joint_states', True)]
     if(load_gripper):
-        jsp_source_list.append(concatenate_ns(ns, 'mj_left_gripper_sim_node/joint_states/joint_states', True))
-        jsp_source_list.append(concatenate_ns(ns, 'mj_right_gripper_sim_node/joint_states/joint_states', True))
+        jsp_source_list.append(concatenate_ns(ns, 'mj_left_gripper/joint_states', True))
+        jsp_source_list.append(concatenate_ns(ns, 'mj_right_gripper/joint_states', True))
 
     node_joint_state_publisher = Node( # RVIZ dependency
             package='joint_state_publisher',
@@ -120,6 +122,10 @@ def generate_launch_description():
             use_rviz_param,
             default_value='false',
             description='Visualize the robot in Rviz'),
+        DeclareLaunchArgument(
+            controller_name_param,
+            default_value='dual_joint_impedance_controller',
+            description='Controller to spawn when the simulator controller manager is available.'),
         DeclareLaunchArgument(
             arm_id_1_param,
             default_value='mj_left',
@@ -163,6 +169,27 @@ def generate_launch_description():
             package='controller_manager',
             executable='spawner',
             arguments=['joint_state_broadcaster', '-c', concatenate_ns(ns, 'controller_manager', True)],
+            output='screen',
+        ),
+        Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=[controller_name, '--controller-manager',
+                       concatenate_ns(ns, 'controller_manager', True)],
+            output='screen',
+        ),
+        Node(
+            package='franka_example_controllers',
+            executable='gripper_action_bridge',
+            name='left_gripper_action_bridge',
+            parameters=[{'arm_id': 'left'}],
+            output='screen',
+        ),
+        Node(
+            package='franka_example_controllers',
+            executable='gripper_action_bridge',
+            name='right_gripper_action_bridge',
+            parameters=[{'arm_id': 'right'}],
             output='screen',
         ),
         Node(package='rviz2',
